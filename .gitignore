@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+
+node_modules/
+.vfs-playwright-profile/
+.playwright-cli/
+
+*.log
+*.pdf
+tmp/
+output/
+
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

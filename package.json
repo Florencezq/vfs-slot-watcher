@@ -1,0 +1,14 @@
+{
+  "name": "vfs-slot-watcher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "watch:vfs": "node src/vfs-watch.mjs",
+    "check": "node --check src/vfs-watch.mjs && node --check src/notify.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "playwright": "^1.53.0"
+  }
+}
