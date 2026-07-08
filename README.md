@@ -219,3 +219,4 @@ npm run check
 ## License
 
 MIT
+# vfs-slot-watcher
