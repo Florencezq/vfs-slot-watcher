@@ -3,6 +3,7 @@ import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import { createNotifier } from "./notify.mjs";
 
 const DETAIL_URL = "https://vfseu.mioot.com/forms/ITACHN/customer/mydetail/";
@@ -54,6 +55,15 @@ function readBooleanEnv(name, fallback) {
 
 function intervalMs(minutes = config.checkIntervalMinutes) {
   return Math.max(minutes, DEFAULT_INTERVAL_MINUTES) * 60 * 1000;
+}
+
+export function formatCheckFailureMessage(error) {
+  const message = (error?.message || String(error)).replace(/[.。]+$/, "");
+  return `Check failed: ${message}. Will retry later.`;
+}
+
+export function formatFatalFailureMessage(error) {
+  return error?.message || String(error);
 }
 
 async function waitForDetailPage(page) {
@@ -229,16 +239,29 @@ async function main() {
         return;
       }
     } catch (error) {
-      log(`Check failed: ${error.message}`);
-      await notifier.notify("VFS watcher error", "A check failed. Will retry later.");
+      const failureMessage = formatCheckFailureMessage(error);
+      log(failureMessage);
+      await notifier.notify("VFS watcher error", failureMessage);
     }
 
     await sleep(waitMs);
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  notifier.notify("VFS watcher stopped", error.message);
-  process.exitCode = 1;
-});
+export async function runCli() {
+  try {
+    await main();
+  } catch (error) {
+    console.error(error);
+    await notifier.notify("VFS watcher stopped", formatFatalFailureMessage(error));
+    process.exitCode = 1;
+  }
+}
+
+function isMainModule() {
+  return process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+}
+
+if (isMainModule()) {
+  await runCli();
+}

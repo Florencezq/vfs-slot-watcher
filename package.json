@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "watch:vfs": "node src/vfs-watch.mjs",
-    "check": "node --check src/vfs-watch.mjs && node --check src/notify.mjs"
+    "check": "node --check src/vfs-watch.mjs && node --check src/notify.mjs && node --check test/vfs-watch.test.mjs && node --test",
+    "test": "node --test"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
